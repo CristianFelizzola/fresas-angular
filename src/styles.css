@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap');
+
+:root {
+  --font-title: 'Caveat', cursive;
+  --primary-color: #ff0040; /* Rojo Fresa Intenso */
+  --primary-light: #ff4d79; /* Fresa Suave */
+  --accent-color: #ffb3c6; /* Rosa Crema */
+  --bg-color: #fff0f3; /* Fondo Fresa Crema */
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --text-color: #3b1c21; /* Marrón/Rojo muy oscuro para lectura */
+  --text-light: #8a5a63;
+  --shadow-sm: 0 4px 6px rgba(255, 0, 64, 0.08);
+  --shadow-md: 0 8px 20px rgba(255, 0, 64, 0.15);
+  --shadow-lg: 0 15px 35px rgba(255, 0, 64, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Times New Roman', Times, serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  -webkit-font-smoothing: antialiased;
+  background-image: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 50%, #ffc2d1 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}

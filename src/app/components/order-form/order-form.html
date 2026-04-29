@@ -1,0 +1,216 @@
+<div class="order-container">
+  <div class="hero-section">
+    <img src="Alura.jpeg" alt="Fresas con crema" class="hero-image" loading="lazy" />
+    <div class="hero-overlay">
+      <h1>Alura Creams</h1>
+      <p>Realiza tu pedido de fresas con crema a tu gusto!</p>
+    </div>
+  </div>
+
+  <div class="form-content" *ngIf="!isStoreOpen">
+    <div class="success-container" style="margin-top: 0;">
+      <div class="success-icon">😴</div>
+      <h2 style="color: var(--primary-color);">¡Estamos Cerrados!</h2>
+      <p class="success-message">Lo sentimos, no estamos recibiendo pedidos en este momento.</p>
+      <p class="success-message" style="font-weight: bold;">¡Vuelve pronto para disfrutar de las mejores fresas con crema!</p>
+    </div>
+  </div>
+
+  <div class="form-content" *ngIf="isStoreOpen">
+
+    <!-- Success Screen -->
+    <div class="success-container" *ngIf="orderSubmitted">
+      <div class="success-icon">✅</div>
+      <h2>¡Pedido Enviado!</h2>
+      <p class="success-message">Se ha abierto WhatsApp con los detalles de tu pedido.</p>
+
+      <div class="warning-alert">
+        <div class="warning-icon">⚠️</div>
+        <div class="warning-text">
+          <strong>Atención:</strong>
+          <p>Ya el pedido fue enviado, no puedes cambiar ni modificar, ni cancelar el pedido.</p>
+        </div>
+      </div>
+
+      <button class="btn-new-order" (click)="resetOrder()">Hacer un nuevo pedido</button>
+    </div>
+
+    <!-- Active Form -->
+    <ng-container *ngIf="!orderSubmitted">
+      <!-- Configurator Section (Accordion Style) -->
+      <div class="accordion-container">
+        
+        <!-- Step 1: Size -->
+        <div class="accordion-item" [class.active]="currentStep === 1" [class.completed]="selectedSize">
+          <div class="accordion-header" (click)="currentStep = 1">
+            <div class="header-main">
+              <span class="header-num">1</span>
+              <h3>Elige el Tamaño</h3>
+            </div>
+            <div class="header-summary" *ngIf="selectedSize && currentStep !== 1">
+              {{selectedSize.name}} ✅
+            </div>
+          </div>
+          <div class="accordion-content" *ngIf="currentStep === 1">
+            <p class="subtitle">Selecciona el vaso de tu preferencia</p>
+            <div class="options-grid">
+              <div *ngFor="let size of sizes" class="option-card size-card" [class.selected]="selectedSize?.id === size.id"
+                (click)="onSizeChange(size)">
+                <img [src]="size.image" [alt]="size.name" class="size-image" *ngIf="size.image" loading="lazy" />
+                <div class="option-title">{{size.name}}</div>
+                <div class="option-price">${{size.price | number}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Sauce -->
+        <div class="accordion-item" [class.active]="currentStep === 2" [class.completed]="selectedSauces.length > 0">
+          <div class="accordion-header" (click)="selectedSize && (currentStep = 2)">
+            <div class="header-main">
+              <span class="header-num">2</span>
+              <h3>Elige tu Salsa</h3>
+            </div>
+            <div class="header-summary" *ngIf="selectedSauces.length > 0 && currentStep !== 2">
+              {{selectedSauces[0].name}} ✅
+            </div>
+          </div>
+          <div class="accordion-content" *ngIf="currentStep === 2">
+            <p class="subtitle">Selecciona una salsa (opcional)</p>
+            <div class="options-grid">
+              <div *ngFor="let sauce of sauceOptions" class="option-card" [class.selected]="isSauceSelected(sauce)"
+                (click)="toggleSauce(sauce)">
+                <img [src]="sauce.image" [alt]="sauce.name" class="topping-image" *ngIf="sauce.image" loading="lazy" />
+                <div class="option-title">{{sauce.name}}</div>
+              </div>
+            </div>
+            <div class="wizard-nav mt-20">
+              <button class="btn-next-step" (click)="currentStep = 3">Siguiente: Toppings ➡️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Toppings -->
+        <div class="accordion-item" [class.active]="currentStep === 3" [class.completed]="selectedToppings.length > 0">
+          <div class="accordion-header" (click)="selectedSize && (currentStep = 3)">
+            <div class="header-main">
+              <span class="header-num">3</span>
+              <h3>Agrega Toppings</h3>
+            </div>
+            <div class="header-summary" *ngIf="selectedToppings.length > 0 && currentStep !== 3">
+              {{selectedToppings.length}} toppings ✅
+            </div>
+          </div>
+          <div class="accordion-content" *ngIf="currentStep === 3">
+            <p class="subtitle">Tienen costo adicional</p>
+            <div class="options-grid">
+              <div *ngFor="let topping of toppingOptions" class="option-card topping-card"
+                [class.selected]="isToppingSelected(topping)" (click)="toggleTopping(topping)">
+                <img [src]="topping.image" [alt]="topping.name" class="topping-image" *ngIf="topping.image" loading="lazy" />
+                <div class="option-title">{{topping.name}}</div>
+                <div class="option-price">+${{topping.price | number}}</div>
+              </div>
+            </div>
+            
+            <div class="add-to-cart-wrapper mt-30">
+              <div class="item-summary-price">
+                Valor de este vaso: <strong>${{currentItemTotal() | number}}</strong>
+              </div>
+              <button class="btn-add" (click)="addToCart()" [disabled]="!selectedSize" [class.disabled]="!selectedSize">
+                + Agregar este Vaso al Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Cart Section -->
+      <div class="cart-section" *ngIf="cart.length > 0">
+        <h2 class="cart-title">Tu Pedido ({{cart.length}} vasos)</h2>
+
+        <div class="cart-items">
+          <div class="cart-item" *ngFor="let item of cart; let i = index">
+            <div class="item-details">
+              <div class="item-title">
+                <img [src]="item.size.image" class="cart-size-img" *ngIf="item.size.image" loading="lazy" />
+                Vaso {{i + 1}}: {{item.size.name}}
+              </div>
+              <div class="item-ingredients">
+                <span class="ingredient-badge" *ngIf="item.sauce">
+                  <img [src]="item.sauce.image" class="cart-topping-img" *ngIf="item.sauce.image" loading="lazy" />
+                  {{item.sauce.name}}
+                </span>
+                <span class="ingredient-badge" *ngFor="let top of item.toppings">
+                  <img [src]="top.image" class="cart-topping-img" *ngIf="top.image" loading="lazy" />
+                  {{top.name}}
+                </span>
+                <span class="ingredient-badge empty" *ngIf="!item.sauce && item.toppings.length === 0">Sencillo</span>
+              </div>
+              <div class="item-price">${{item.subtotal | number}}</div>
+            </div>
+            <button class="btn-remove" (click)="removeFromCart(i)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery & Checkout Section -->
+      <div class="section-card" [class.disabled]="cart.length === 0">
+        <h2>Detalles del Pedido</h2>
+        
+        <div class="name-input mb-20">
+          <label class="form-label">¿A nombre de quién es el pedido?</label>
+          <input type="text" [(ngModel)]="customerName" placeholder="Tu nombre o para quién es..." 
+                 class="form-control" [disabled]="cart.length === 0">
+        </div>
+
+        <h3 class="subsection-title">Método de Entrega</h3>
+        <div class="delivery-options">
+          <label class="delivery-radio">
+            <input type="radio" name="delivery" [(ngModel)]="needsDelivery" [value]="true"
+              (ngModelChange)="calculateCartTotal()" [disabled]="cart.length === 0">
+            Necesito Domicilio (+${{deliveryCost | number}})
+          </label>
+          <label class="delivery-radio">
+            <input type="radio" name="delivery" [(ngModel)]="needsDelivery" [value]="false"
+              (ngModelChange)="calculateCartTotal()" [disabled]="cart.length === 0">
+            Yo paso por ella
+          </label>
+        </div>
+        <div class="address-input" *ngIf="needsDelivery">
+          <input type="text" [(ngModel)]="address" placeholder="Escribe tu dirección de entrega..."
+            class="form-control">
+          <input type="text" [(ngModel)]="reference"
+            placeholder="Referencia (ej. casa de alguien conocido, o al lado de...)" class="form-control mt-10">
+        </div>
+      </div>
+
+      <div class="summary-card" [class.disabled]="cart.length === 0">
+        <div class="summary-row">
+          <span>Subtotal Pedido:</span>
+          <span>${{cartSubtotal() | number}}</span>
+        </div>
+        <div class="summary-row" *ngIf="needsDelivery">
+          <span>Domicilio:</span>
+          <span>+${{deliveryCost | number}}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total a Pagar:</span>
+          <span>${{finalTotal() | number}}</span>
+        </div>
+
+        <button class="btn-whatsapp" (click)="submitOrder()" 
+                [disabled]="cart.length === 0 || !customerName.trim() || (needsDelivery && !address)">
+          <span class="whatsapp-icon">📱</span>
+          Enviar Pedido por WhatsApp
+        </button>
+      </div>
+
+      <!-- Credits Footer -->
+      <footer class="app-footer">
+        <p>Cjfb</p>
+      </footer>
+    </ng-container>
+
+  </div>
+</div>
