@@ -201,7 +201,6 @@
 
         <button class="btn-whatsapp" (click)="submitOrder()" 
                 [disabled]="cart.length === 0 || !customerName.trim() || (needsDelivery && !address)">
-          <span class="whatsapp-icon">📱</span>
           Enviar Pedido por WhatsApp
         </button>
       </div>
